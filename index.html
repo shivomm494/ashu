@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday Ashu — Luxury Edition</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;400;500;600&family=Cormorant+Garamond:wght@300;400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #050506;
+      --bg-2: #0b0b0e;
+      --panel: rgba(255,255,255,0.06);
+      --panel-2: rgba(255,255,255,0.03);
+      --gold: #d4af37;
+      --gold-soft: #c99a28;
+      --gold-bright: #f7e7a9;
+      --gold-white: #fff8dd;
+      --rose: #efc0c1;
+      --text: rgba(255,255,255,0.95);
+      --muted: rgba(255,255,255,0.70);
+      --faint: rgba(255,255,255,0.38);
+      --line: rgba(255,255,255,0.10);
+      --line-gold: rgba(212,175,55,0.35);
+      --shadow-deep: 0 40px 120px rgba(0,0,0,0.75);
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(212,175,55,0.08), transparent 28%),
+        radial-gradient(circle at 80% 18%, rgba(255,255,255,0.04), transparent 18%),
+        radial-gradient(circle at 50% 65%, rgba(212,175,55,0.05), transparent 30%),
+        linear-gradient(160deg, #020203 0%, #08080b 45%, #101014 100%);
+      color: var(--text);
+      font-family: "Cormorant Garamond", serif;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 2400px;
+      position: relative;
+      isolation: isolate;
+      cursor: none;
+    }
+
+    .grain,
+    .vignette,
+    .ambient,
+    .sweep,
+    .frame,
+    .bg-orbs {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .ambient {
+      z-index: 0;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(212,175,55,0.10), transparent 18%),
+        radial-gradient(circle at 48% 44%, rgba(255,244,206,0.05), transparent 12%);
+      filter: blur(18px);
+      animation: pulseAmbient 8s ease-in-out infinite alternate;
+    }
+
+    .sweep {
+      z-index: 1;
+      opacity: 0.35;
+      background: linear-gradient(
+        115deg,
+        transparent 0%,
+        transparent 35%,
+        rgba(255,255,255,0.02) 43%,
+        rgba(212,175,55,0.08) 50%,
+        rgba(255,255,255,0.02) 57%,
+        transparent 65%,
+        transparent 100%
+      );
+      mix-blend-mode: screen;
+      animation: sweep 14s linear infinite;
+    }
+
+    .grain {
+      z-index: 30;
+      opacity: 0.05;
+      background: url('data:image/svg+xml;utf8,%3Csvg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="n"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23n)"/%3E%3C/svg%3E');
+      mix-blend-mode: soft-light;
+    }
+
+    .vignette {
+      z-index: 20;
+      background: radial-gradient(circle at center, transparent 36%, rgba(0,0,0,0.28) 68%, rgba(0,0,0,0.78) 100%);
+    }
+
+    .bg-orbs {
+      z-index: 2;
+      background:
+        radial-gradient(circle at 15% 75%, rgba(212,175,55,0.06), transparent 18%),
+        radial-gradient(circle at 85% 80%, rgba(255,255,255,0.03), transparent 15%);
+      filter: blur(30px);
+    }
+
+    .frame::before,
+    .frame::after {
+      content: "";
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(92vw, 1200px);
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(212,175,55,0.22), transparent);
+      z-index: 10;
+    }
+
+    .frame::before { top: 6vh; }
+    .frame::after { bottom: 6vh; }
+
+    canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    #dustCanvas { z-index: 3; }
+    #sparkCanvas { z-index: 4; }
+
+    .cursor-dot,
+    .cursor-ring,
+    .cursor-glow {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      z-index: 10000;
+      border-radius: 50%;
+    }
+
+    .cursor-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--gold-white);
+      box-shadow:
+        0 0 10px rgba(255,244,206,0.95),
+        0 0 24px rgba(212,175,55,0.45);
+    }
+
+    .cursor-ring {
+      width: 42px;
+      height: 42px;
+      border: 1px solid rgba(212,175,55,0.34);
+      transition:
+        width 0.35s var(--ease),
+        height 0.35s var(--ease),
+        border-color 0.35s var(--ease),
+        opacity 0.35s var(--ease);
+      backdrop-filter: blur(2px);
+    }
+
+    .cursor-glow {
+      width: 140px;
+      height: 140px;
+      background: radial-gradient(circle, rgba(212,175,55,0.12), transparent 68%);
+      filter: blur(10px);
+      opacity: 0.6;
+    }
+
+    .site {
+      position: relative;
+      z-index: 50;
+      width: min(680px, calc(100vw - 28px));
+      min-height: 760px;
+      padding: 28px;
+      transform-style: preserve-3d;
+    }
+
+    .card {
+      position: relative;
+      width: 100%;
+      min-height: 760px;
+      border-radius: 30px;
+      overflow: hidden;
+      padding: 64px 44px 36px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0.03) 22%, rgba(255,255,255,0.02) 100%);
+      border: 1px solid rgba(255,255,255,0.08);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.12),
+        inset 0 -1px 0 rgba(255,255,255,0.02),
+        0 0 0 1px rgba(212,175,55,0.05),
+        0 30px 80px rgba(0,0,0,0.55),
+        0 60px 140px rgba(0,0,0,0.75),
+        0 0 60px rgba(212,175,55,0.08);
+      backdrop-filter: blur(24px) saturate(135%);
+      animation: introUp 1.8s var(--ease) both;
+      transform-style: preserve-3d;
+      text-align: center;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 1px;
+      border-radius: 29px;
+      border: 1px solid rgba(255,255,255,0.03);
+      pointer-events: none;
+    }
+
+    .card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(130deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.04) 10%, transparent 24%, transparent 70%, rgba(212,175,55,0.05) 100%);
+      mix-blend-mode: screen;
+    }
+
+    .top-mark {
+      width: 90px;
+      height: 1px;
+      margin: 0 auto 22px;
+      background: linear-gradient(90deg, transparent, var(--gold-bright), transparent);
+      box-shadow: 0 0 20px rgba(212,175,55,0.18);
+      transform: translateZ(40px);
+    }
+
+    .eyebrow {
+      font-family: "Montserrat", sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.48em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.45);
+      margin-bottom: 18px;
+      transform: translateZ(42px);
+    }
+
+    h1 {
+      font-family: "Playfair Display", serif;
+      font-size: 3.55rem;
+      line-height: 1;
+      font-weight: 600;
+      margin-bottom: 4px;
+      transform: translateZ(56px);
+      background: linear-gradient(180deg, #ffffff 0%, #fdf0c7 40%, #ffffff 72%, #f0d578 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 10px 26px rgba(212,175,55,0.14);
+    }
+
+    .name {
+      font-family: "Great Vibes", cursive;
+      font-size: 5.35rem;
+      line-height: 1;
+      margin-bottom: 18px;
+      transform: translateZ(66px);
+      background: linear-gradient(90deg, #f1c7c2 0%, #dfb348 35%, #fff4cf 68%, #d4af37 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow:
+        0 12px 30px rgba(212,175,55,0.16),
+        0 22px 45px rgba(0,0,0,0.3);
+    }
+
+    .lead {
+      max-width: 480px;
+      margin: 0 auto 28px;
+      font-size: 1.18rem;
+      line-height: 1.6;
+      color: var(--muted);
+      transform: translateZ(34px);
+    }
+
+    .lead strong {
+      color: var(--gold-bright);
+      font-weight: 500;
+    }
+
+    .button-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      margin: 4px 0 6px;
+      transform: translateZ(72px);
+    }
+
+    .button-wrap::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(212,175,55,0.12), transparent 70%);
+      filter: blur(18px);
+      opacity: 0.75;
+    }
+
+    .lux-btn {
+      position: relative;
+      min-width: 250px;
+      border: 1px solid rgba(212,175,55,0.52);
+      border-radius: 999px;
+      padding: 16px 34px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02)),
+        linear-gradient(90deg, rgba(212,175,55,0.04), rgba(255,255,255,0.01));
+      color: var(--gold-white);
+      font-family: "Montserrat", sans-serif;
+      font-size: 0.82rem;
+      font-weight: 500;
+      letter-spacing: 0.44em;
+      text-transform: uppercase;
+      overflow: hidden;
+      transition:
+        transform 0.45s var(--ease),
+        box-shadow 0.45s var(--ease),
+        background 0.45s var(--ease),
+        color 0.45s var(--ease),
+        border-color 0.45s var(--ease),
+        opacity 0.8s var(--ease);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.10),
+        0 10px 30px rgba(0,0,0,0.28),
+        0 0 18px rgba(212,175,55,0.06);
+      user-select: none;
+      cursor: pointer;
+    }
+
+    .lux-btn::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.40) 50%, transparent 100%);
+      transform: translateX(-160%) skewX(-16deg);
+      transition: transform 0.9s var(--ease);
+      mix-blend-mode: screen;
+    }
+
+    .lux-btn:hover {
+      color: #0d0a02;
+      background: linear-gradient(180deg, rgba(255,245,210,0.98), rgba(212,175,55,0.94));
+      border-color: rgba(255,237,175,0.95);
+      box-shadow:
+        0 18px 40px rgba(212,175,55,0.22),
+        0 8px 18px rgba(0,0,0,0.34),
+        inset 0 1px 0 rgba(255,255,255,0.34);
+    }
+
+    .lux-btn:hover::before {
+      transform: translateX(160%) skewX(-16deg);
+    }
+
+    .tap-note {
+      font-family: "Montserrat", sans-serif;
+      font-size: 0.68rem;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.34);
+      margin-bottom: 10px;
+      transform: translateZ(40px);
+      transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
+    }
+
+    .hidden-soft {
+      opacity: 0;
+      transform: translateY(-8px);
+      pointer-events: none;
+    }
+
+    .gallery-shell {
+      display: none;
+      opacity: 0;
+      transform: translateY(36px);
+      transition: opacity 1.4s var(--ease), transform 1.4s var(--ease);
+      margin-top: 10px;
+    }
+
+    .gallery-shell.show {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .carousel-stage {
+      width: 310px;
+      height: 410px;
+      margin: 0 auto;
+      perspective: 2800px;
+      position: relative;
+    }
+
+    .carousel-floor-glow {
+      position: absolute;
+      left: 50%;
+      bottom: -34px;
+      transform: translateX(-50%);
+      width: 260px;
+      height: 60px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(212,175,55,0.24), transparent 72%);
+      filter: blur(24px);
+      opacity: 0.9;
+    }
+
+    .carousel-axis {
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transform: rotateX(-11deg);
+    }
+
+    .carousel-ring {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .item {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      border-radius: 22px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: #090909;
+      backface-visibility: hidden;
+      box-shadow:
+        0 16px 38px rgba(0,0,0,0.36),
+        0 32px 70px rgba(0,0,0,0.56),
+        0 0 20px rgba(212,175,55,0.04);
+      transition:
+        filter 0.45s ease,
+        opacity 0.45s ease,
+        box-shadow 0.45s ease;
+    }
+
+    .item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.03);
+      transition: transform 0.45s ease;
+    }
+
+    .item::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.17), transparent 18%, transparent 65%, rgba(0,0,0,0.18) 100%),
+        linear-gradient(135deg, rgba(255,255,255,0.13) 0%, transparent 40%, transparent 62%, rgba(212,175,55,0.10) 100%);
+      mix-blend-mode: screen;
+      pointer-events: none;
+    }
+
+    .divider {
+      width: 120px;
+      height: 1px;
+      margin: 28px auto 18px;
+      background: linear-gradient(90deg, transparent, rgba(212,175,55,0.75), transparent);
+      transform: translateZ(30px);
+    }
+
+    .message-box {
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 12px 10px 0;
+      transform: translateZ(34px);
+    }
+
+    .message {
+      min-height: 110px;
+      font-size: 1.28rem;
+      line-height: 1.85;
+      color: var(--muted);
+      text-wrap: pretty;
+    }
+
+    .char {
+      display: inline-block;
+      opacity: 0;
+      filter: blur(10px);
+      transform: translateY(12px) scale(0.98);
+    }
+
+    .signature-line {
+      margin-top: 16px;
+      font-family: "Montserrat", sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.34em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.33);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 1s var(--ease);
+    }
+
+    .signature-line.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .bottom-glow {
+      position: absolute;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%);
+      width: 70%;
+      height: 90px;
+      background: radial-gradient(circle, rgba(212,175,55,0.12), transparent 72%);
+      filter: blur(25px);
+      opacity: 0.75;
+      pointer-events: none;
+    }
+
+    audio {
+      display: none;
+    }
+
+    @keyframes introUp {
+      0% {
+        opacity: 0;
+        transform: translateY(48px) scale(0.97);
+        filter: blur(14px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+    }
+
+    @keyframes pulseAmbient {
+      0% { transform: scale(1); opacity: 0.82; }
+      100% { transform: scale(1.08); opacity: 1; }
+    }
+
+    @keyframes sweep {
+      0% { transform: translateX(-28%) skewX(-8deg); }
+      100% { transform: translateX(28%) skewX(-8deg); }
+    }
+
+    @media (max-width: 768px) {
+      body {
+        cursor: auto;
+      }
+
+      .cursor-dot,
+      .cursor-ring,
+      .cursor-glow {
+        display: none;
+      }
+
+      .site {
+        min-height: auto;
+        padding: 14px;
+      }
+
+      .card {
+        min-height: auto;
+        padding: 52px 22px 28px;
+        border-radius: 24px;
+      }
+
+      h1 { font-size: 2.7rem; }
+      .name { font-size: 4.1rem; }
+      .lead { font-size: 1.05rem; }
+      .carousel-stage { width: 240px; height: 320px; }
+      .message { font-size: 1.1rem; min-height: 130px; }
+      .lux-btn {
+        min-width: 220px;
+        padding: 15px 22px;
+        letter-spacing: 0.30em;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient"></div>
+  <div class="bg-orbs"></div>
+  <div class="sweep"></div>
+  <div class="frame"></div>
+  <div class="grain"></div>
+  <div class="vignette"></div>
+
+  <canvas id="dustCanvas"></canvas>
+  <canvas id="sparkCanvas"></canvas>
+
+  <div class="cursor-glow" id="cursorGlow"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+  <div class="cursor-dot" id="cursorDot"></div>
+
+  <div class="site" id="site">
+    <div class="card" id="card">
+      <div class="top-mark"></div>
+      <div class="eyebrow">A Timeless Celebration</div>
+      <h1>Happy Birthday</h1>
+      <div class="name">Ashu</div>
+
+      <p class="lead">
+        For someone whose presence feels like <strong>grace, warmth, and quiet light</strong>,
+        this moment deserves to unfold like something unforgettable.
+      </p>
+
+      <div class="button-wrap" id="buttonWrap">
+        <button class="lux-btn" id="unwrapBtn" type="button">Unwrap</button>
+      </div>
+      <div class="tap-note" id="tapNote">Tap to begin the experience</div>
+
+      <div class="gallery-shell" id="galleryShell">
+        <div class="carousel-stage" id="carouselStage">
+          <div class="carousel-floor-glow"></div>
+          <div class="carousel-axis">
+            <div class="carousel-ring" id="carouselRing">
+              <div class="item"><img src="photo1.jpg" alt="Ashu memory 1"></div>
+              <div class="item"><img src="photo2.jpg" alt="Ashu memory 2"></div>
+              <div class="item"><img src="photo3.jpg" alt="Ashu memory 3"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="message-box">
+        <div class="message" id="message"></div>
+        <div class="signature-line" id="signatureLine">With admiration, warmth, and love</div>
+      </div>
+
+      <div class="bottom-glow"></div>
+
+      <audio id="music" loop>
+        <source src="music.mp3" type="audio/mpeg">
+      </audio>
+    </div>
+  </div>
+
+  <script>
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const card = document.getElementById("card");
+    const site = document.getElementById("site");
+    const buttonWrap = document.getElementById("buttonWrap");
+    const unwrapBtn = document.getElementById("unwrapBtn");
+    const tapNote = document.getElementById("tapNote");
+    const galleryShell = document.getElementById("galleryShell");
+    const carouselRing = document.getElementById("carouselRing");
+    const carouselStage = document.getElementById("carouselStage");
+    const messageEl = document.getElementById("message");
+    const signatureLine = document.getElementById("signatureLine");
+    const music = document.getElementById("music");
+
+    const cursorDot = document.getElementById("cursorDot");
+    const cursorRing = document.getElementById("cursorRing");
+    const cursorGlow = document.getElementById("cursorGlow");
+
+    const dustCanvas = document.getElementById("dustCanvas");
+    const dustCtx = dustCanvas.getContext("2d");
+    const sparkCanvas = document.getElementById("sparkCanvas");
+    const sparkCtx = sparkCanvas.getContext("2d");
+
+    let mouseX = window.innerWidth / 2;
+    let mouseY = window.innerHeight / 2;
+    let ringX = mouseX;
+    let ringY = mouseY;
+    let glowX = mouseX;
+    let glowY = mouseY;
+
+    let active = false;
+    let rotY = 0;
+    let lastTime = performance.now();
+    let spinFrame = null;
+
+    function resizeCanvas() {
+      dustCanvas.width = window.innerWidth;
+      dustCanvas.height = window.innerHeight;
+      sparkCanvas.width = window.innerWidth;
+      sparkCanvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener("resize", resizeCanvas);
+
+    if (window.innerWidth <= 768) {
+      document.body.style.cursor = "auto";
+    }
+
+    window.addEventListener("mousemove", (e) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+    });
+
+    function animateCursor() {
+      if (window.innerWidth <= 768) return;
+
+      cursorDot.style.transform = `translate(${mouseX}px, ${mouseY}px)`;
+
+      ringX += (mouseX - ringX) * 0.16;
+      ringY += (mouseY - ringY) * 0.16;
+      glowX += (mouseX - glowX) * 0.08;
+      glowY += (mouseY - glowY) * 0.08;
+
+      cursorRing.style.transform = `translate(${ringX}px, ${ringY}px)`;
+      cursorGlow.style.transform = `translate(${glowX}px, ${glowY}px)`;
+
+      requestAnimationFrame(animateCur
